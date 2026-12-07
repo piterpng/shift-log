@@ -350,9 +350,9 @@ Dockerfile, Compose, dan konfigurasi Nginx telah dibuat dan diverifikasi melalui
 - **Dockerfile aplikasi**: image PHP-FPM; memasang ekstensi PHP yang diperlukan Laravel/MySQL; menyalin source dan dependency di dalam image. Dependency development dijalankan melalui container, bukan diwajibkan pada host.
 - **Nginx**: document root ke `public/`; aturan fallback Laravel ke `index.php`; meneruskan PHP ke service aplikasi melalui FastCGI.
 - **Compose services**: `app` (PHP/Laravel), `web` (Nginx), `db` (MySQL), dan `assets` (Node/Vite untuk hot reload Tailwind/Livewire pada development). Tiga service utama tetap app, web, dan db.
-- **Volume**: volume bernama untuk data MySQL, vendor Composer, storage Laravel, cache bootstrap, dan `node_modules`; source code di-bind mount untuk workflow development lokal.
+- **Volume**: volume bernama untuk data MySQL, vendor Composer, storage Laravel, cache bootstrap, dan `node_modules`; source code di-bind mount untuk workflow development lokal. Volume `app_vendor` dibagikan read-only ke service assets agar Vite dapat me-resolve stylesheet Flux dan menunggu autoloader Composer tersedia.
 - **Network**: network Compose internal untuk komunikasi `web`–`app`–`db`; aplikasi mengakses MySQL dengan nama service, bukan `localhost`.
-- **Environment**: parameter dibaca dari `.env`/`.env.example`; `DB_HOST` mengarah ke nama service database. Credential development tetap dapat diganti lokal dan tidak disimpan sebagai secret repository.
+- **Environment**: parameter dibaca dari `.env`/`.env.example`; `DB_HOST` mengarah ke nama service database. Credential development tetap dapat diganti lokal dan tidak disimpan sebagai secret repository. Service Vite bind ke `0.0.0.0` di container, tetapi `server.origin` harus menunjuk ke alamat browser `http://localhost:5173`, bukan alamat bind container.
 - **Port development**: HTTP `8080`, Vite `5173`, dan MySQL `3307` pada host; nilai dapat diubah melalui `.env`.
 - **Production**: pemisahan konfigurasi/build, TLS, secret, backup, dan deployment **BELUM DITENTUKAN** dan perlu rancangan saat target deployment diketahui.
 

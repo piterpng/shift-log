@@ -1,93 +1,24 @@
-<div class="mx-auto w-full max-w-7xl space-y-6 p-6">
-    <div class="flex flex-wrap items-center justify-between gap-4">
-        <div>
-            <flux:heading size="xl">Manajemen Pengguna</flux:heading>
-            <flux:text class="mt-1">Atur akun, role, dan status akses tim.</flux:text>
+<div class="mx-auto w-full max-w-[1500px] space-y-6 px-4 py-6 sm:px-6 lg:px-10 lg:py-9">
+    <header class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between"><div><p class="text-sm font-medium text-indigo-600 dark:text-indigo-400">Akses aplikasi</p><flux:heading size="xl" class="mt-1 tracking-tight">Manajemen pengguna</flux:heading><flux:text class="mt-1">Kelola akun, peran, dan akses tim operasional.</flux:text></div><flux:button variant="primary" icon="user-plus" wire:click="create">Tambah pengguna</flux:button></header>
+    @if (session('status'))<flux:callout variant="success" icon="check-circle">{{ session('status') }}</flux:callout>@endif
+    <section class="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm shadow-slate-200/50 dark:border-zinc-800 dark:bg-zinc-900 dark:shadow-none">
+        <div class="border-b border-slate-100 p-4 dark:border-zinc-800 sm:p-5"><label class="relative block max-w-lg"><span class="sr-only">Cari nama atau email</span><svg class="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.7"/><path d="m16 16 4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><input wire:model.live.debounce.300ms="search" type="search" placeholder="Cari nama atau email..." class="h-11 w-full rounded-xl border border-slate-200 bg-white pl-10 pr-3 text-sm text-slate-800 placeholder:text-slate-400 focus:border-indigo-400 focus:outline-none focus:ring-4 focus:ring-indigo-500/10 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:placeholder:text-zinc-500" /></label></div>
+        <div class="divide-y divide-slate-100 dark:divide-zinc-800">
+            @forelse ($users as $user)
+                <article wire:key="user-{{ $user->id }}" class="flex flex-col gap-4 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+                    <div class="flex min-w-0 items-center gap-3"><span class="flex size-11 shrink-0 items-center justify-center rounded-full bg-indigo-50 text-sm font-semibold text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-300">{{ $user->initials() }}</span><div class="min-w-0"><h2 class="truncate text-sm font-semibold text-slate-900 dark:text-zinc-100">{{ $user->name }}</h2><p class="truncate text-sm text-slate-500 dark:text-zinc-400">{{ $user->email }}</p></div></div>
+                    <div class="flex flex-wrap items-center gap-2 pl-14 sm:pl-0"><span class="rounded-full bg-violet-50 px-2.5 py-1 text-xs font-medium text-violet-700 dark:bg-violet-950/50 dark:text-violet-300">{{ $user->role->label() }}</span><span class="rounded-full px-2.5 py-1 text-xs font-medium {{ $user->is_active ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300' : 'bg-slate-100 text-slate-600 dark:bg-zinc-800 dark:text-zinc-300' }}">{{ $user->is_active ? 'Aktif' : 'Nonaktif' }}</span><div class="ml-auto flex gap-1 sm:ml-2"><flux:button size="sm" variant="ghost" icon="pencil-square" wire:click="edit({{ $user->id }})">Ubah</flux:button><flux:button size="sm" variant="ghost" wire:click="toggleActive({{ $user->id }})" wire:confirm="{{ $user->is_active ? 'Nonaktifkan akun ini?' : 'Aktifkan akun ini?' }}">{{ $user->is_active ? 'Nonaktifkan' : 'Aktifkan' }}</flux:button></div></div>
+                </article>
+            @empty<div class="px-5 py-14 text-center"><span class="mx-auto flex size-12 items-center justify-center rounded-full bg-slate-100 text-slate-500 dark:bg-zinc-800 dark:text-zinc-400"><flux:icon name="user-group" class="size-5" /></span><p class="mt-3 text-sm font-semibold text-slate-700 dark:text-zinc-200">Pengguna tidak ditemukan</p><p class="mt-1 text-sm text-slate-500 dark:text-zinc-400">Ubah kata pencarian atau tambah akun baru.</p></div>@endforelse
         </div>
-        <flux:button variant="primary" wire:click="create">Tambah pengguna</flux:button>
-    </div>
+        @if ($users->hasPages())<div class="border-t border-slate-100 px-4 py-3 dark:border-zinc-800 sm:px-6">{{ $users->links() }}</div>@endif
+    </section>
 
-    @if (session('status'))
-        <flux:callout variant="success" icon="check-circle">{{ session('status') }}</flux:callout>
-    @endif
-
-    <flux:input wire:model.live.debounce.300ms="search" label="Cari pengguna" placeholder="Nama atau email" />
-
-    <div class="overflow-x-auto rounded-xl border border-zinc-200 dark:border-zinc-700">
-        <table class="w-full text-left text-sm">
-            <thead class="bg-zinc-50 text-zinc-600 dark:bg-zinc-900 dark:text-zinc-300">
-                <tr>
-                    <th class="px-4 py-3">Nama</th>
-                    <th class="px-4 py-3">Email</th>
-                    <th class="px-4 py-3">Role</th>
-                    <th class="px-4 py-3">Status</th>
-                    <th class="px-4 py-3 text-right">Aksi</th>
-                </tr>
-            </thead>
-            <tbody class="divide-y divide-zinc-200 dark:divide-zinc-700">
-                @forelse ($users as $user)
-                    <tr wire:key="user-{{ $user->id }}">
-                        <td class="px-4 py-3 font-medium">{{ $user->name }}</td>
-                        <td class="px-4 py-3">{{ $user->email }}</td>
-                        <td class="px-4 py-3">{{ $user->role->label() }}</td>
-                        <td class="px-4 py-3">
-                            <flux:badge :color="$user->is_active ? 'green' : 'zinc'">
-                                {{ $user->is_active ? 'Aktif' : 'Nonaktif' }}
-                            </flux:badge>
-                        </td>
-                        <td class="px-4 py-3 text-right">
-                            <div class="inline-flex gap-2">
-                                <flux:button size="sm" variant="ghost" wire:click="edit({{ $user->id }})">Ubah</flux:button>
-                                <flux:button size="sm" variant="ghost" wire:click="toggleActive({{ $user->id }})">
-                                    {{ $user->is_active ? 'Nonaktifkan' : 'Aktifkan' }}
-                                </flux:button>
-                            </div>
-                        </td>
-                    </tr>
-                @empty
-                    <tr><td colspan="5" class="px-4 py-8 text-center text-zinc-500">Belum ada pengguna.</td></tr>
-                @endforelse
-            </tbody>
-        </table>
-    </div>
-
-    {{ $users->links() }}
-
-    @if ($showForm)
-        <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" wire:key="user-form">
-            <div class="w-full max-w-xl space-y-5 rounded-2xl bg-white p-6 shadow-xl dark:bg-zinc-900">
-                <div>
-                    <flux:heading size="lg">{{ $editingId ? 'Ubah pengguna' : 'Tambah pengguna' }}</flux:heading>
-                    <flux:text class="mt-1">Pengguna nonaktif tidak dapat masuk ke aplikasi.</flux:text>
-                </div>
-
-                @error('user') <flux:callout variant="danger">{{ $message }}</flux:callout> @enderror
-
-                <form wire:submit="save" class="space-y-4">
-                    <flux:input wire:model="name" label="Nama" required />
-                    <flux:input wire:model="email" label="Email" type="email" required />
-                    <flux:select wire:model="role" label="Role" required>
-                        @foreach ($roles as $roleOption)
-                            <option value="{{ $roleOption->value }}">{{ $roleOption->label() }}</option>
-                        @endforeach
-                    </flux:select>
-                    <flux:input
-                        wire:model="password"
-                        label="{{ $editingId ? 'Kata sandi baru (opsional)' : 'Kata sandi' }}"
-                        type="password"
-                        :required="! $editingId"
-                        autocomplete="new-password"
-                    />
-                    @error('name') <flux:text class="text-red-600">{{ $message }}</flux:text> @enderror
-                    @error('email') <flux:text class="text-red-600">{{ $message }}</flux:text> @enderror
-                    @error('password') <flux:text class="text-red-600">{{ $message }}</flux:text> @enderror
-
-                    <div class="flex justify-end gap-2 pt-2">
-                        <flux:button type="button" variant="ghost" wire:click="cancel">Batal</flux:button>
-                        <flux:button type="submit" variant="primary">Simpan</flux:button>
-                    </div>
-                </form>
-            </div>
-        </div>
-    @endif
+    @if ($showForm)<div class="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/40 p-0 backdrop-blur-sm sm:items-center sm:p-4" wire:key="user-form"><div class="max-h-[92vh] w-full max-w-xl space-y-5 overflow-y-auto rounded-t-2xl bg-white p-5 shadow-2xl dark:bg-zinc-900 sm:rounded-2xl sm:p-7"><div><p class="text-sm font-medium text-indigo-600 dark:text-indigo-400">Pengguna</p><flux:heading size="lg" class="mt-1">{{ $editingId ? 'Ubah akun' : 'Tambah akun' }}</flux:heading><flux:text class="mt-1">Akun nonaktif tidak dapat masuk ke aplikasi.</flux:text></div>
+        @error('user')<flux:callout variant="danger">{{ $message }}</flux:callout>@enderror
+        <form wire:submit="save" class="space-y-4"><flux:input wire:model="name" label="Nama lengkap" placeholder="Nama pengguna" required /><flux:input wire:model="email" label="Alamat email" type="email" placeholder="nama@perusahaan.com" required /><flux:select wire:model="role" label="Peran" required>@foreach ($roles as $roleOption)<option value="{{ $roleOption->value }}">{{ $roleOption->label() }}</option>@endforeach</flux:select><flux:input wire:model="password" label="{{ $editingId ? 'Kata sandi baru (opsional)' : 'Kata sandi sementara' }}" type="password" :required="! $editingId" autocomplete="new-password" />
+            @error('name')<flux:text class="text-red-600">{{ $message }}</flux:text>@enderror @error('email')<flux:text class="text-red-600">{{ $message }}</flux:text>@enderror @error('password')<flux:text class="text-red-600">{{ $message }}</flux:text>@enderror
+            <div class="flex justify-end gap-2 border-t border-slate-100 pt-4 dark:border-zinc-800"><flux:button type="button" variant="ghost" wire:click="cancel">Batal</flux:button><flux:button type="submit" variant="primary">Simpan pengguna</flux:button></div>
+        </form>
+    </div></div>@endif
 </div>

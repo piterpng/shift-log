@@ -52,12 +52,16 @@ services:
   assets:
     image: node:24-alpine
     working_dir: /var/www/html
-    command: sh -c "npm install && npm run dev -- --host 0.0.0.0"
+    command: sh -c "until [ -f vendor/autoload.php ] && [ -f vendor/livewire/flux/dist/flux.css ]; do sleep 1; done; npm install && npm run dev -- --host 0.0.0.0"
     ports:
       - "${VITE_PORT:-5173}:5173"
     volumes:
       - ./:/var/www/html
       - app_node_modules:/var/www/html/node_modules
+      - app_vendor:/var/www/html/vendor:ro
+    depends_on:
+      app:
+        condition: service_started
     networks:
       - shift_log
 

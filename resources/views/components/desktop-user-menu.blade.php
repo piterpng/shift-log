@@ -31,7 +31,7 @@
                     class="w-full cursor-pointer"
                     data-test="logout-button"
                 >
-                    {{ __('Log out') }}
+                    Keluar
                 </flux:menu.item>
             </form>
         </flux:menu.radio.group>

@@ -1,19 +1,22 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="dark">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
     <head>
         @include('partials.head')
+        <script>window.Flux.applyAppearance('light')</script>
     </head>
-    <body class="min-h-screen bg-white antialiased dark:bg-linear-to-b dark:from-neutral-950 dark:to-neutral-900">
-        <div class="bg-background flex min-h-svh flex-col items-center justify-center gap-6 p-6 md:p-10">
-            <div class="flex w-full max-w-sm flex-col gap-2">
-                <a href="{{ route('home') }}" class="flex flex-col items-center gap-2 font-medium" wire:navigate>
-                    <span class="flex h-9 w-9 mb-1 items-center justify-center rounded-md">
-                        <x-app-logo-icon class="size-9 fill-current text-black dark:text-white" />
+    <body class="min-h-screen bg-slate-100 antialiased text-slate-900">
+        <div class="flex min-h-svh flex-col items-center justify-center gap-6 px-4 py-10 sm:px-6">
+            <div class="flex w-full max-w-md flex-col gap-5">
+                <a href="{{ route('home') }}" class="flex items-center justify-center gap-3" wire:navigate>
+                    <span class="flex size-11 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-sm shadow-indigo-200">
+                        <x-app-logo-icon class="size-6" />
                     </span>
-                    <span class="sr-only">{{ config('app.name', 'Laravel') }}</span>
+                    <span class="text-left"><span class="block text-base font-bold tracking-tight text-slate-900">ShiftLog</span><span class="mt-0.5 block text-xs text-slate-500">Handover & log kendala</span></span>
                 </a>
-                <div class="flex flex-col gap-6">
+                <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-xl shadow-slate-200/50 sm:p-8">
+                    <div class="flex flex-col gap-6">
                     {{ $slot }}
+                    </div>
                 </div>
             </div>
         </div>
