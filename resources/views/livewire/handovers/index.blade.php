@@ -1,0 +1,22 @@
+<div class="mx-auto w-full max-w-7xl space-y-6 p-6">
+    <div class="flex flex-wrap items-center justify-between gap-4"><div><flux:heading size="xl">Handover Shift</flux:heading><flux:text class="mt-1">Riwayat serah terima pekerjaan antarshift.</flux:text></div><flux:button variant="primary" wire:click="create">Buat handover</flux:button></div>
+    @if (session('status'))<flux:callout variant="success" icon="check-circle">{{ session('status') }}</flux:callout>@endif
+    <div class="grid gap-3 sm:grid-cols-3"><flux:input wire:model.live="dateFrom" label="Dari tanggal" type="date" /><flux:input wire:model.live="dateTo" label="Sampai tanggal" type="date" /><flux:select wire:model.live="shiftFilter" label="Shift"><option value="">Semua shift</option>@foreach ($shifts as $shift)<option value="{{ $shift->id }}">{{ $shift->name }}</option>@endforeach</flux:select></div>
+    <div class="space-y-4">@forelse ($handovers as $handover)
+        <article wire:key="handover-{{ $handover->id }}" class="space-y-4 rounded-xl border border-zinc-200 p-5 dark:border-zinc-700">
+            <div class="flex flex-wrap items-start justify-between gap-2"><div><flux:heading size="lg">{{ $handover->fromShift->name }} → {{ $handover->toShift->name }}</flux:heading><flux:text>{{ $handover->handed_over_at->format('d/m/Y H:i') }} · {{ $handover->creator->name }}</flux:text></div></div>
+            <div class="grid gap-4 sm:grid-cols-2"><div><flux:heading>Sudah dilakukan</flux:heading><p class="mt-1 whitespace-pre-line text-sm">{{ $handover->performed_work }}</p></div><div><flux:heading>Belum selesai</flux:heading><p class="mt-1 whitespace-pre-line text-sm">{{ $handover->unfinished_work }}</p></div></div>
+            @if ($handover->issues->isNotEmpty())<div><flux:heading>Kendala terkait</flux:heading><ul class="mt-1 list-inside list-disc text-sm">@foreach ($handover->issues as $issue)<li><a class="underline" href="{{ route('issues.index') }}">{{ $issue->title }} · {{ $issue->status->label() }}</a></li>@endforeach</ul></div>@endif
+        </article>
+    @empty<div class="rounded-xl border border-dashed border-zinc-300 p-10 text-center text-zinc-500">Belum ada catatan handover.</div>@endforelse</div>
+    {{ $handovers->links() }}
+    @if ($showForm)<div class="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/50 p-4"><div class="my-auto w-full max-w-2xl space-y-5 rounded-2xl bg-white p-6 shadow-xl dark:bg-zinc-900"><flux:heading size="lg">Buat handover</flux:heading>
+        <form wire:submit="save" class="space-y-4"><div class="grid gap-4 sm:grid-cols-2"><flux:select wire:model="fromShiftId" label="Shift asal" required><option value="">Pilih shift</option>@foreach ($shifts as $shift)<option value="{{ $shift->id }}">{{ $shift->name }}</option>@endforeach</flux:select><flux:select wire:model="toShiftId" label="Shift tujuan" required><option value="">Pilih shift</option>@foreach ($shifts as $shift)<option value="{{ $shift->id }}">{{ $shift->name }}</option>@endforeach</flux:select></div>
+        @error('fromShiftId')<flux:text class="text-red-600">{{ $message }}</flux:text>@enderror @error('toShiftId')<flux:text class="text-red-600">{{ $message }}</flux:text>@enderror
+        <flux:textarea wire:model="performedWork" label="Pekerjaan yang sudah dilakukan" rows="3" required />@error('performedWork')<flux:text class="text-red-600">{{ $message }}</flux:text>@enderror
+        <flux:textarea wire:model="unfinishedWork" label="Pekerjaan yang belum selesai" rows="3" required />@error('unfinishedWork')<flux:text class="text-red-600">{{ $message }}</flux:text>@enderror
+        <flux:input wire:model="handedOverAt" label="Tanggal dan waktu handover" type="datetime-local" required />@error('handedOverAt')<flux:text class="text-red-600">{{ $message }}</flux:text>@enderror
+        <fieldset class="space-y-2"><legend class="text-sm font-medium">Kendala yang masih berjalan</legend>@forelse ($issues as $issue)<label class="flex items-center gap-2 text-sm"><input type="checkbox" wire:model="issueIds" value="{{ $issue->id }}" class="rounded border-zinc-300">{{ $issue->title }} <span class="text-zinc-500">({{ $issue->status->label() }})</span></label>@empty<p class="text-sm text-zinc-500">Tidak ada kendala terbuka.</p>@endforelse</fieldset>
+        <div class="flex justify-end gap-2"><flux:button type="button" variant="ghost" wire:click="cancel">Batal</flux:button><flux:button type="submit" variant="primary">Simpan handover</flux:button></div></form>
+    </div></div>@endif
+</div>
