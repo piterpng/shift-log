@@ -15,7 +15,7 @@ export default defineRailway((context) => {
     });
 
     const app = service('Shift Log', {
-        source: github('piterpng/shift-log', { branch: 'main' }),
+        source: github('piterpng/shift-log', { branch: 'railway' }),
         env: {
             RAILWAY_DOCKERFILE_PATH: 'Dockerfile.railway',
             APP_NAME: 'Shift Log',

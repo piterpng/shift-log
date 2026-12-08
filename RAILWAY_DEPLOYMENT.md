@@ -1,12 +1,12 @@
 # Setup Railway — Shift Log
 
-Deployment memakai Railway Infrastructure as Code (IaC) di `.railway/railway.ts`. File ini mendefinisikan service aplikasi dari repository `piterpng/shift-log` branch `main`, service MySQL 8.4, variable koneksi, migration/seeder pre-deploy, dan healthcheck `/up`. Image production terpisah dari Docker development.
+Deployment memakai Railway Infrastructure as Code (IaC) di `.railway/railway.ts`. File ini mendefinisikan service aplikasi dari repository `piterpng/shift-log` branch `railway`, service MySQL 8.4, variable koneksi, migration/seeder pre-deploy, dan healthcheck `/up`. Image production terpisah dari Docker development.
 
 ## Prasyarat akun
 
 1. Buat project bernama **Shift Log** dan environment di Railway.
 2. Buat **Shared Variables** pada environment untuk `APP_KEY`, `INITIAL_ADMIN_EMAIL`, dan `INITIAL_ADMIN_PASSWORD`. Buat `APP_KEY` dengan `docker compose exec app php artisan key:generate --show`, lalu simpan nilainya di Railway, bukan di repository. Buat password Admin awal yang kuat dan simpan di password manager.
-3. Push perubahan setup ini ke branch `main` di GitHub sebelum membuat service agar Railway mengambil Dockerfile dan file IaC yang baru.
+3. Push perubahan setup ini ke branch `railway` di GitHub sebelum membuat service agar Railway mengambil Dockerfile dan file IaC yang baru.
 4. Railway CLI dan npm package `railway` diperlukan untuk membaca/menerapkan file IaC. Pasang [Railway CLI](https://docs.railway.com/cli), lalu jalankan `npm install` dan login ke Railway. Jalankan dari root repository:
 
    ```sh
