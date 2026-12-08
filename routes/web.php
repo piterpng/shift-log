@@ -8,6 +8,7 @@ use App\Models\Issue;
 use App\Livewire\Handovers\Index as HandoversIndex;
 use App\Models\Handover;
 use App\Livewire\Dashboard\Index as DashboardIndex;
+use App\Http\Controllers\IssuePhotoController;
 
 Route::redirect('/', '/login')->name('home');
 
@@ -21,6 +22,10 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::get('issues', IssuesIndex::class)
         ->middleware('can:viewAny,'.Issue::class)
         ->name('issues.index');
+
+    Route::get('issues/{issue}/photos/{photo}', IssuePhotoController::class)
+        ->withTrashed()
+        ->name('issues.photos.show');
 
     Route::get('handovers', HandoversIndex::class)
         ->middleware('can:viewAny,'.Handover::class)

@@ -11,14 +11,17 @@ use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
+use Livewire\WithFileUploads;
 use Livewire\WithPagination;
 
 #[Layout('layouts.app')]
 class Index extends Component
 {
     use WithPagination;
+    use WithFileUploads;
 
     public string $search = '';
     public string $dateFrom = '';
@@ -34,6 +37,10 @@ class Index extends Component
     public string $priority = 'medium';
     public string $occurredAt = '';
     public string $shiftId = '';
+    public array $photos = [];
+    public array $photoReplacements = [];
+    public array $removedPhotoIds = [];
+    public string $archiveFilter = 'active';
     public bool $showProgress = false;
     public ?int $progressIssueId = null;
     public string $progressStatus = 'open';
@@ -46,6 +53,33 @@ class Index extends Component
     }
 
     public function updatedSearch(): void { $this->resetPage(); }
+    public function updatedArchiveFilter(): void { $this->resetPage(); }
+
+    public function removePendingPhoto(int $index): void
+    {
+        if (array_key_exists($index, $this->photos)) {
+            unset($this->photos[$index]);
+            $this->photos = array_values($this->photos);
+        }
+    }
+
+    public function togglePhotoRemoval(int $photoId): void
+    {
+        $issue = Issue::query()->findOrFail($this->editingId);
+        $this->authorize('update', $issue);
+        abort_unless($issue->photos()->whereKey($photoId)->exists(), 404);
+
+        if (in_array($photoId, $this->removedPhotoIds)) {
+            $this->removedPhotoIds = array_values(array_diff($this->removedPhotoIds, [$photoId]));
+        } else {
+            $this->removedPhotoIds[] = $photoId;
+        }
+    }
+
+    public function clearPhotoReplacement(int $photoId): void
+    {
+        unset($this->photoReplacements[$photoId]);
+    }
 
     public function updatedDateFrom(): void { $this->validateOnly('dateFrom', ['dateFrom' => ['nullable', 'date']]); $this->resetPage(); }
     public function updatedDateTo(): void { $this->validateOnly('dateTo', ['dateTo' => ['nullable', 'date']]); $this->resetPage(); }
@@ -71,6 +105,9 @@ class Index extends Component
         $this->priority = $issue->priority->value;
         $this->occurredAt = $issue->occurred_at->format('Y-m-d\TH:i');
         $this->shiftId = (string) $issue->shift_id;
+        $this->photos = [];
+        $this->photoReplacements = [];
+        $this->removedPhotoIds = [];
         $this->showForm = true;
     }
 
@@ -86,7 +123,22 @@ class Index extends Component
             'priority' => ['required', Rule::enum(IssuePriority::class)],
             'occurredAt' => ['required', 'date'],
             'shiftId' => ['required', 'integer', Rule::exists('shifts', 'id')->where('is_active', true)],
+            'photos' => ['sometimes', 'array', 'max:5'],
+            'photos.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+            'photoReplacements' => ['sometimes', 'array'],
+            'photoReplacements.*' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+            'removedPhotoIds' => ['sometimes', 'array'],
+            'removedPhotoIds.*' => ['integer', 'distinct', Rule::exists('issue_photos', 'id')->where('issue_id', $issue?->id ?? 0)],
         ]);
+
+        $remainingExistingPhotos = $issue
+            ? $issue->photos()->count() - count($validated['removedPhotoIds'] ?? [])
+            : 0;
+        if ($remainingExistingPhotos + count($validated['photos'] ?? []) > 5) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'photos' => 'Jumlah foto kendala maksimal lima. Hapus foto lama atau batalkan sebagian foto baru.',
+            ]);
+        }
 
         $isNew = ! $issue;
         $issue ??= new Issue;
@@ -99,8 +151,26 @@ class Index extends Component
             $issue->reporter_id = auth()->id();
             $issue->status = IssueStatus::Open;
         }
-        DB::transaction(function () use ($issue, $isNew): void {
+        $oldPhotoPaths = [];
+        DB::transaction(function () use ($issue, $isNew, $validated, &$oldPhotoPaths): void {
             $issue->save();
+            foreach ($validated['photos'] ?? [] as $photo) {
+                $path = $photo->store('issues/'.$issue->id, 'local');
+                $issue->photos()->create(['path' => $path]);
+            }
+            foreach ($validated['photoReplacements'] ?? [] as $photoId => $replacement) {
+                if (! $replacement || in_array((int) $photoId, $validated['removedPhotoIds'] ?? [])) {
+                    continue;
+                }
+                $photoRecord = $issue->photos()->whereKey($photoId)->firstOrFail();
+                $oldPhotoPaths[] = $photoRecord->path;
+                $photoRecord->update(['path' => $replacement->store('issues/'.$issue->id, 'local')]);
+            }
+            foreach ($validated['removedPhotoIds'] ?? [] as $photoId) {
+                $photoRecord = $issue->photos()->whereKey($photoId)->firstOrFail();
+                $oldPhotoPaths[] = $photoRecord->path;
+                $photoRecord->delete();
+            }
             if ($isNew) {
                 $issue->updates()->create([
                     'user_id' => auth()->id(),
@@ -109,6 +179,9 @@ class Index extends Component
                 ]);
             }
         });
+        foreach ($oldPhotoPaths as $path) {
+            Storage::disk('local')->delete($path);
+        }
 
         $this->showForm = false;
         $this->resetForm();
@@ -178,7 +251,8 @@ class Index extends Component
     public function render(): mixed
     {
         $this->authorize('viewAny', Issue::class);
-        $issues = Issue::query()->with(['category', 'shift', 'reporter', 'assignee', 'updates.user'])
+        $issueQuery = Issue::query()->when($this->archiveFilter === 'archived', fn (Builder $query) => $query->withTrashed()->whereNotNull('deleted_at'));
+        $issues = $issueQuery->with(['category', 'shift', 'reporter', 'assignee', 'updates.user', 'photos'])
             ->when($this->search !== '', fn (Builder $q) => $q->where('title', 'like', '%'.$this->search.'%'))
             ->when($this->dateFrom !== '', fn (Builder $q) => $q->whereDate('occurred_at', '>=', $this->dateFrom))
             ->when($this->dateTo !== '', fn (Builder $q) => $q->whereDate('occurred_at', '<=', $this->dateTo))
@@ -198,12 +272,13 @@ class Index extends Component
             'statuses' => IssueStatus::cases(),
             'activeUsers' => User::query()->where('is_active', true)->orderBy('name')->get(),
             'progressIssue' => $this->progressIssueId ? Issue::query()->with('updates.user')->find($this->progressIssueId) : null,
+            'editingIssue' => $this->editingId ? Issue::query()->with('photos')->find($this->editingId) : null,
         ]);
     }
 
     private function resetForm(): void
     {
-        $this->reset(['editingId', 'title', 'description', 'categoryId', 'shiftId']);
+        $this->reset(['editingId', 'title', 'description', 'categoryId', 'shiftId', 'photos', 'photoReplacements', 'removedPhotoIds']);
         $this->priority = IssuePriority::Medium->value;
         $this->occurredAt = now()->format('Y-m-d\TH:i');
         $this->resetValidation();

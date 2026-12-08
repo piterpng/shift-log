@@ -50,6 +50,11 @@ class Issue extends Model
         return $this->hasMany(IssueUpdate::class)->latest('created_at');
     }
 
+    public function photos(): HasMany
+    {
+        return $this->hasMany(IssuePhoto::class)->oldest();
+    }
+
     public function handovers(): BelongsToMany
     {
         return $this->belongsToMany(Handover::class, 'handover_issue');
