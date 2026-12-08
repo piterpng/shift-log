@@ -41,7 +41,7 @@ class DatabaseSeeder extends Seeder
             return;
         }
 
-        User::query()->updateOrCreate(
+        User::query()->firstOrCreate(
             ['email' => $email],
             [
                 'name' => env('INITIAL_ADMIN_NAME', 'Administrator'),
