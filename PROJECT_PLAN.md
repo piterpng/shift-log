@@ -356,7 +356,7 @@ Dockerfile, Compose, dan konfigurasi Nginx telah dibuat dan diverifikasi melalui
 - **Network**: network Compose internal untuk komunikasi `web`–`app`–`db`; aplikasi mengakses MySQL dengan nama service, bukan `localhost`.
 - **Environment**: parameter dibaca dari `.env`/`.env.example`; `DB_HOST` mengarah ke nama service database. Credential development tetap dapat diganti lokal dan tidak disimpan sebagai secret repository. Service Vite bind ke `0.0.0.0` di container, tetapi `server.origin` harus menunjuk ke alamat browser `http://localhost:5173`, bukan alamat bind container.
 - **Port development**: HTTP `8080`, Vite `5173`, dan MySQL `3307` pada host; nilai dapat diubah melalui `.env`.
-- **Production**: pemisahan konfigurasi/build, TLS, secret, backup, dan deployment **BELUM DITENTUKAN** dan perlu rancangan saat target deployment diketahui.
+- **Production Railway**: konfigurasi image production terpisah (`Dockerfile.railway`), build Vite, Apache di `PORT`, healthcheck `/up`, migration/seeder pre-deploy, dan private storage foto pada volume `/data` telah disiapkan. Definisi project/service/database menggunakan Railway IaC di `.railway/railway.ts`; Shared Variables, domain, volume, backup, dan eksekusi `railway config apply` masih perlu dilakukan pada akun Railway.
 
 ### 7.3 Perintah operasional yang direncanakan
 
@@ -425,7 +425,7 @@ Pemeriksaan aktual dilakukan pada **2026-12-07** di `/home/piter/uvers/shift-log
 | Tahap 7 — monitoring progres | **Selesai secara implementasi** | Penugasan, status, catatan wajib, status awal otomatis, dan histori append-only tersedia pada halaman kendala. Mutation belum diuji otomatis. |
 | Tahap 8 — dashboard | **Selesai** | Hitungan kendala hari ini/status, tindak lanjut prioritas, dan lima handover terakhir ditampilkan; halaman tampil HTTP 200. |
 | Tahap 9 — filter dan pencarian | **Selesai secara implementasi** | Kendala: tanggal, shift, status, prioritas, judul. Handover: tanggal dan shift. Nilai filter diproses oleh query Livewire; belum melalui pengujian otomatis. |
-| Tahap 10 — testing dan deployment | **Sebagian** | Verifikasi non-test: config Compose, migration, Blade cache, route, login Admin dan HTTP 200 halaman utama. Suite test tidak dijalankan; deployment belum disiapkan karena target hosting belum diketahui. |
+| Tahap 10 — testing dan deployment | **Sebagian** | Verifikasi non-test development: config Compose, migration, Blade cache, route, login Admin dan HTTP 200 halaman utama. Image Railway berhasil dibangun lokal setelah dependency IaC ditambahkan; container production berjalan dan `/up` menjawab HTTP 200. Setup deployment Railway: Dockerfile production, assets Vite, IaC project/service/database, pre-deploy migration/seeder, volume foto, serta dokumentasi Shared Variables/domain/volume. Suite test tidak dijalankan; konfigurasi IaC belum dapat direncanakan/diterapkan karena Railway CLI dan sesi akun Railway tidak tersedia. |
 | Rancangan arsitektur/database/project/Docker | **Selesai untuk development** | Arsitektur, skema, katalog, role, timezone, retensi, dan volume Docker terimplementasi; detail production dan GitHub remote tetap terbuka. |
 
 Catatan: pemeriksaan file menggunakan daftar file repository yang tersedia; keadaan di atas adalah snapshot saat dokumentasi ditulis, bukan jaminan bahwa lingkungan lain/remote belum memiliki pekerjaan.
@@ -443,6 +443,6 @@ Pengguna meminta semua keputusan yang belum ditentukan diisi berdasarkan rekomen
 7. Seeder Admin memakai `INITIAL_ADMIN_NAME`, `INITIAL_ADMIN_EMAIL`, dan `INITIAL_ADMIN_PASSWORD`. Nilai kosong tidak menghasilkan akun default; secret aktual hanya disimpan di `.env` lokal yang di-ignore Git.
 8. FK user/kategori/shift membatasi penghapusan fisik bila data telah merujuk; pengguna dinonaktifkan dan kendala di-soft-delete untuk mempertahankan histori.
 
-Detail deployment production (hosting, TLS, backup, image minor pinning) dan URL remote GitHub tetap **BELUM DITENTUKAN** karena memerlukan informasi lingkungan/akun eksternal; keputusan tersebut tidak menghambat implementasi lokal.
+Target hosting kini dipilih **Railway**. Domain, project dan environment Railway, Shared Variables rahasia, volume foto, backup, serta eksekusi IaC/deployment tetap **BELUM DITENTUKAN/DIKONFIGURASI** sampai setup dilakukan pada akun Railway. Repository memiliki remote `origin` ke `piterpng/shift-log` pada branch lokal `main`; push perubahan deployment ke remote belum dilakukan.
 
 Persetujuan implementasi telah diberikan. Tahap 1–4 selesai atau diverifikasi sesuai tabel status; lanjutkan tahap 5–10 secara berurutan dan perbarui status berdasarkan pemeriksaan aktual.
