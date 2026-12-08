@@ -32,7 +32,7 @@ Aplikasi web **Handover Shift & Log Kendala Harian** membantu tim mencatat infor
 - Mencatat tanggal dan waktu kejadian.
 - Mencatat pelapor kendala.
 - Menambahkan dan melihat maksimal lima foto per kendala (JPEG, PNG, WebP; maksimal 5 MB per foto) melalui penyimpanan privat yang hanya dapat diakses pengguna terautentikasi.
-- Membatalkan foto yang baru dipilih, mengganti atau menghapus foto tersimpan saat edit, serta melihat daftar kendala yang diarsipkan.
+- Membatalkan foto yang baru dipilih, mengganti atau menghapus foto tersimpan saat edit, melihat kendala yang diarsipkan, dan memulihkan kendala arsip oleh Admin.
 
 ### 2.4 Monitoring Progres
 
@@ -420,7 +420,7 @@ Pemeriksaan aktual dilakukan pada **2026-12-07** di `/home/piter/uvers/shift-log
 | Tahap 2 — konfigurasi database | **Selesai** | Koneksi MySQL melalui service `db` berhasil; seluruh migration saat ini selesai diterapkan. |
 | Tahap 3 — authentication dan authorization | **Selesai** | Login/logout, role Admin/Staff, middleware akun aktif, pendaftaran publik dimatikan, policy admin-only, serta larangan menonaktifkan/demote Admin terakhir. Admin login menuju `/dashboard`; `/users` terlindungi policy. |
 | Tahap 4 — manajemen pengguna | **Selesai** | Halaman admin mengelola nama, email, role, password, aktif/nonaktif; akun awal berasal dari `.env` seeder. Halaman `/users` merespons HTTP 200 untuk Admin. |
-| Tahap 5 — log kendala | **Selesai dengan pembaruan foto dan arsip** | CRUD create/list/edit/soft-delete, pelapor, kategori, prioritas, waktu, shift, lampiran foto privat (batalkan, ganti, hapus), serta tampilan kendala arsip. Migration foto diterapkan pada 2026-12-08; route foto tampil pada `route:list` dan batas unggah PHP terverifikasi 6 MB per file / 32 MB per request. Perubahan pengelolaan foto dan tampilan arsip ditambahkan pada 2026-12-08. |
+| Tahap 5 — log kendala | **Selesai dengan pembaruan foto dan arsip** | CRUD create/list/edit/soft-delete, pelapor, kategori, prioritas, waktu, shift, lampiran foto privat (batalkan, ganti, hapus), tampilan kendala arsip, dan pemulihan arsip oleh Admin. Migration foto diterapkan pada 2026-12-08; route foto tampil pada `route:list` dan batas unggah PHP terverifikasi 6 MB per file / 32 MB per request. Perubahan pengelolaan foto, tampilan/pemulihan arsip ditambahkan pada 2026-12-08. |
 | Tahap 6 — handover shift | **Selesai** | Pembuatan dan riwayat handover, shift asal/tujuan, pekerjaan, waktu, kaitan kendala terbuka; migration/pivot aktif; halaman tampil HTTP 200. |
 | Tahap 7 — monitoring progres | **Selesai secara implementasi** | Penugasan, status, catatan wajib, status awal otomatis, dan histori append-only tersedia pada halaman kendala. Mutation belum diuji otomatis. |
 | Tahap 8 — dashboard | **Selesai** | Hitungan kendala hari ini/status, tindak lanjut prioritas, dan lima handover terakhir ditampilkan; halaman tampil HTTP 200. |

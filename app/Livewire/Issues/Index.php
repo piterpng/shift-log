@@ -196,6 +196,14 @@ class Index extends Component
         session()->flash('status', 'Kendala dipindahkan ke arsip.');
     }
 
+    public function restore(int $issueId): void
+    {
+        $issue = Issue::query()->withTrashed()->findOrFail($issueId);
+        $this->authorize('restore', $issue);
+        $issue->restore();
+        session()->flash('status', 'Kendala berhasil dipulihkan dari arsip.');
+    }
+
     public function openProgress(int $issueId): void
     {
         $issue = Issue::query()->with('updates.user')->findOrFail($issueId);
