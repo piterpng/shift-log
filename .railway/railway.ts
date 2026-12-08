@@ -33,10 +33,7 @@ export default defineRailway((context) => {
             INITIAL_ADMIN_EMAIL: context.shared.INITIAL_ADMIN_EMAIL,
             INITIAL_ADMIN_PASSWORD: context.shared.INITIAL_ADMIN_PASSWORD,
         },
-        preDeploy: [
-            'php artisan migrate --force',
-            'php artisan db:seed --force',
-        ],
+        preDeploy: 'php artisan migrate --force && php artisan db:seed --force',
         healthcheck: '/up',
         healthcheckTimeout: 300,
     });
